@@ -1,4 +1,4 @@
-# 引き継ぎメモ（2026-12-11 時点・第8段階の途中まで）
+# 引き継ぎメモ（2026-12-12 時点・第8段階の途中まで）
 
 新しいセッションで最初にこのファイルを読んでもらう。
 
@@ -96,7 +96,7 @@
   - 生成器 `kanji-reading` と表 `src/data/kanji.ts` はそのまま使え、出し方（問題の種類）を足す形で変えられる
 
 ## 次にやること
-1. 第8段階の 残り（`docs/plans/phase-8.md` の Task 55 Step 5 から）：GitHub の 空リポジトリと Pages の設定は 済み。公開用の `main`（初版 1 コミット・作者は noreply）も 作って 検査済み。あとは ユーザーが ログインして push → 公開の確認 → iPad 確認。アカウント名・noreply は `docs/private/profile.md`。これまでの 記録は PC の `archive/local-history` ブランチ（push しない）
+1. 第8段階の 残り（`docs/plans/phase-8.md` の Task 56）：公開は 済み（https://arhuvati.github.io/manabi-train/ 。Actions 成功、noindex あり、Chromium と WebKit で オフライン起動を 確認）。あとは 保護者と iPad 確認。GitHub に あるのは `main` だけ。これまでの 記録は PC の `archive/local-history` ブランチ（push しない）。アカウント名・noreply は `docs/private/profile.md`
 2. 携帯や iPad で試すとき：`npm run build` のあと `npx vite preview --host 0.0.0.0 --port 5174` で 同じ Wi-Fi から http://<PC の Wi-Fi の IP>:5174/ を開ける（PC が起きている間だけ）
 3. 各段階の終わりに verification-before-completion で、ブラウザの iPad サイズ表示で動作を確認する
 
@@ -110,6 +110,7 @@
   3. 公開用の 記録を 1 から 作る（これまでの 記録は push しない）：`git branch -m main archive/local-history` → `git checkout --orphan main` → `git config user.name/user.email` を アカウント名・noreply に → `git add -A` → `git commit -m "まなびれっしゃ 初版"`
   4. `npm run check:public`（作者も 調べる）が OK
   5. 送り先 `origin` は 登録済み。`git push -u origin main`（ログインは ユーザーが ブラウザで）。`archive/local-history` は push しない。push のあと `git ls-remote origin` に `main` だけが 出る
+  - ブラウザに 戻る ログインが うまくいかない（127.0.0.1 に つながらない）ときは、コードを 入れる やり方：`git -c credential.gitHubAuthModes=device push` → 出た コードを https://github.com/login/device に 入れる。一度 通れば PC に 覚えられる
   6. Actions の 成功と `https://<アカウント名>.github.io/manabi-train/` を 確かめる。noindex は `curl.exe -s <URL> | Select-String robots`
 - 初めての 公開が 失敗したら：
   - build（テスト・組み立て）で 落ちた → その ログを 見て 直し、もう一度 push
