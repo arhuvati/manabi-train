@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+html,
+body {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+  font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif;
+}
+
+/* 画面の 端（セーフエリア）：iPad は 左右が 0、下は ホームバーの 約 20px。
+   どの画面も まわりに 24px 以上の 余白（p-6）が あるので、#root には 足さない
+   （足すと 100dvh の 画面が はみ出して 少し スクロールしてしまう）。実機で 確かめる */
+
+/* ふりがな：漢字の上に小さく。ふりがなの ある文は 行の あいだを ひろげる */
+rt {
+  /* 説明の 小さい文でも 子どもが読めるよう 12px より 小さくしない */
+  font-size: max(0.45em, 12px);
+  font-weight: 700;
+}
+.ruby-text {
+  line-height: 1.9;
+}
+
+/* 入力欄だけは 文字を選んだり 貼りつけたり できるように */
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* 地図で せいかいした県に 車が ぽんっと出る */
+@keyframes vehicle-pop {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.4); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.vehicle-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vehicle-pop 0.6s ease-out both;
+}
+
+/* 駅クリアの スタンプを ぽんっと 押す */
+@keyframes stamp-press {
+  0% { transform: scale(2.4) rotate(-20deg); opacity: 0; }
+  60% { transform: scale(0.9) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+}
+.stamp-press { animation: stamp-press 0.5s ease-out 0.3s both; }
+
+/* なかまの カードが はねて出る */
+@keyframes unlock-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.unlock-pop { animation: unlock-pop 0.4s ease-out both; }
