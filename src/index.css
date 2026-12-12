@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
+/* 画面全体の 2 本指の 拡大は させない（たて・よこの スクロールだけ）。
+   iPad の ホーム画面アプリは、拡大した あと 別の アプリから 戻ると 拡大が 残るため。
+   地図は 自分で 拡大・移動するので（MapView の touch-action: none）、そのまま 使える */
 html,
 body {
-  touch-action: manipulation;
+  touch-action: pan-x pan-y;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
