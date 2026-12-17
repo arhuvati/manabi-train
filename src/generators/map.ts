@@ -1,10 +1,12 @@
 // 地図の生成器：「しゅつどう！」形式の地図タップと、かげ あて（形クイズ）
 import { prefById, prefectures, regionOf, regions, type Pref } from '../data/prefectures'
+import { shinkansenStops } from '../data/shinkansenStops'
 import { vehicleIds, vehicles } from '../data/vehicles'
 import { pick, shuffle, type Rng } from '../domain/random'
 import { ruby, rubyReading } from '../domain/ruby'
 import type { GeneratorRule, Generated } from '../domain/types'
 import { pickDistractors } from './choices'
+import { THEMED_RATE } from './themes'
 
 type Rule<K extends GeneratorRule['kind']> = Extract<GeneratorRule, { kind: K }>
 
@@ -44,8 +46,29 @@ function candidates(rule: { regions?: string[]; prefIds?: string[] }): Pref[] {
 export function generateMapPref(rule: Rule<'map-pref'>, rng: Rng, id: string): Generated {
   const list = candidates(rule)
   const p = pick(rng, list)
-  const place = rng() < 0.5 ? `${p.hint} ${prefName(p)}` : prefName(p)
   const oneRegion = list.every((c) => c.region === list[0].region) && list.length < prefectures.length
+  // 好きな ものの 話（第9段階）：新幹線が 止まる 県なら 3 問に 1 問くらい 新幹線で 行く
+  const train = shinkansenStops[p.prefId]
+  if (rule.themed && train && rng() < THEMED_RATE) {
+    const ask = `{新幹線|しんかんせん} ${train}で ${prefName(p)}へ！ どこかな？`
+    return {
+      templateId: `map:${p.prefId}`,
+      theme: 'train',
+      question: {
+        id,
+        type: 'map_tap',
+        mapId: 'japan',
+        target: p.prefId,
+        zoomTo: oneRegion ? list[0].region : undefined,
+        text: `🚄 ${ask}`,
+        speakText: rubyReading(ask),
+        vehicle: '🚄',
+        successText: 'とうちゃく！',
+        explanation: `${prefExplanation(p)} ${train}が {止|と}まる {駅|えき}が あるよ`,
+      },
+    }
+  }
+  const place = rng() < 0.5 ? `${p.hint} ${prefName(p)}` : prefName(p)
   return {
     templateId: `map:${p.prefId}`,
     question: {

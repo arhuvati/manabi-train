@@ -4,6 +4,7 @@ import { prefById, prefectures, prefsOfRegion, regions } from '../data/prefectur
 import { vehicles } from '../data/vehicles'
 import { createRng } from '../domain/random'
 import type { GeneratorRule, MapTapQuestion, ShapeChoiceQuestion } from '../domain/types'
+import { shinkansenStops } from '../data/shinkansenStops'
 import { generateQuestion } from './index'
 
 const EMOJI = /\p{Extended_Pictographic}/u
@@ -119,6 +120,44 @@ describe('ふりがな（第6.5段階）', () => {
       const q = generateQuestion({ kind: 'map-shape' }, createRng(seed), 'x').question as ShapeChoiceQuestion
       expect(q.choices).toContain(q.answer)
       expect(q.answer).toBe(`{${prefById(q.shapeOf)!.name}|${prefById(q.shapeOf)!.kana}}`)
+    }
+  })
+})
+
+describe('新幹線で 県へ 行く（第9段階）', () => {
+  const KINKI: GeneratorRule = { kind: 'map-pref', regions: ['region-kinki'], vehicle: 'fire', themed: true }
+  const SHIKOKU: GeneratorRule = { kind: 'map-pref', regions: ['region-shikoku'], vehicle: 'police', themed: true }
+
+  test('新幹線の 表の 県 ID は 全部 ある、四国・沖縄は 入って いない', () => {
+    for (const id of Object.keys(shinkansenStops)) expect(prefById(id), id).toBeDefined()
+    for (const id of ['pref-36', 'pref-37', 'pref-38', 'pref-39', 'pref-47']) expect(shinkansenStops[id], id).toBeUndefined()
+  })
+
+  test('themed の 都道府県の 駅では 新幹線で 行く 問題が 出る、表に ない 県には 出ない', () => {
+    let kinki = 0
+    for (let seed = 1; seed <= 300; seed++) {
+      const k = generateQuestion(KINKI, createRng(seed), 'x')
+      const q = k.question as MapTapQuestion
+      if (q.vehicle === '🚄') {
+        kinki++
+        expect(shinkansenStops[q.target], q.target).toBeDefined()
+        expect(q.text).toContain(shinkansenStops[q.target])
+        expect(q.successText).toBe('とうちゃく！')
+        expect(k.theme).toBe('train')
+        expect(q.speakText).not.toMatch(EMOJI)
+      } else {
+        expect(k.theme).toBeUndefined()
+      }
+      expect((generateQuestion(SHIKOKU, createRng(seed), 'x').question as MapTapQuestion).vehicle).not.toBe('🚄')
+      expect((generateQuestion({ ...KINKI, themed: undefined }, createRng(seed), 'x').question as MapTapQuestion).vehicle).not.toBe('🚄')
+    }
+    expect(kinki).toBeGreaterThan(30)
+  })
+
+  test('新幹線の 問題の 苦手の 記録は 県ごとの まま', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const { q, templateId } = tapOf(KINKI, seed)
+      expect(templateId).toBe(`map:${q.target}`)
     }
   })
 })
