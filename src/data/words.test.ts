@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { kanjiWords, katakanaWords } from './words'
 
 test('カタカナの ことばは各 category 8 語以上', () => {
-  for (const cat of ['vehicle', 'work', 'dino', 'bug', 'animal', 'sports', 'food']) {
+  for (const cat of ['vehicle', 'work', 'dino', 'bug', 'animal', 'sports', 'food', 'rail']) {
     expect(katakanaWords.filter((w) => w.category === cat).length, cat).toBeGreaterThanOrEqual(8)
   }
 })
@@ -26,4 +26,12 @@ test('かんじの ことばは各 category 8 語以上・重複なし', () => {
     expect(w.word).toMatch(/[一-鿿]/)
     expect(w.reading).toMatch(/^[ぁ-ゟ]+$/)
   }
+})
+
+test('好きな ものの ことばが 入っている（第9段階）', () => {
+  const kata = new Set(katakanaWords.map((w) => w.kata))
+  for (const k of ['パンタグラフ', 'ドクターイエロー', 'ホームラン', 'キーパー', 'アロサウルス', 'コオロギ']) expect(kata.has(k), k).toBe(true)
+  expect(katakanaWords.find((w) => w.kata === 'パンタグラフ')?.category).toBe('rail')
+  const kanji = new Set(kanjiWords.map((w) => w.word))
+  for (const k of ['新大阪', '名古屋', '化石', '恐竜', '試合']) expect(kanji.has(k), k).toBe(true)
 })

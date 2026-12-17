@@ -81,7 +81,7 @@ const hankyuKyoto: Line = {
   stations: stations('hankyu-kyoto', [
     ['osaka-umeda', '大阪梅田', 'おおさかうめだ', 'ひらがな → カタカナ ①（あ〜ん）', gen({ kind: 'kana-to-katakana', set: 'basic' })],
     ['juso', '十三', 'じゅうそう', 'ひらがな → カタカナ ②（だくおん・ちいさい「っ」「ゃゅょ」・のばす音）', gen({ kind: 'kana-to-katakana', set: 'extended' })],
-    ['minamikata', '南方', 'みなみかた', 'カタカナの ことば ①：のりもの・はたらく くるま', gen({ kind: 'katakana-word', categories: ['vehicle', 'work'] })],
+    ['minamikata', '南方', 'みなみかた', 'カタカナの ことば ①：のりもの・はたらく くるま', gen({ kind: 'katakana-word', categories: ['vehicle', 'work', 'rail'] })],
     ['sozenji', '崇禅寺', 'そうぜんじ', 'カタカナの ことば ②：きょうりゅう', gen({ kind: 'katakana-word', categories: ['dino'] })],
     ['awaji', '淡路', 'あわじ', 'カタカナの ことば ③：むし・どうぶつ', gen({ kind: 'katakana-word', categories: ['bug', 'animal'] })],
     ['kamishinjo', '上新庄', 'かみしんじょう', 'カタカナの ことば ④：スポーツ・たべもの', gen({ kind: 'katakana-word', categories: ['sports', 'food'] })],

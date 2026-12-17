@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { rubyReading } from '../../domain/ruby'
 import { fixedQuestions } from './index'
 import { nakamaQuestions, oppositeQuestions } from './japanese'
@@ -29,4 +29,15 @@ test('4択で正解をちょうど 1 つ含み重複なし、はんたいは dis
 
 test('fixedQuestions に全部入っている', () => {
   for (const q of [...oppositeQuestions, ...nakamaQuestions]) expect(fixedQuestions[q.id]).toBe(q)
+})
+
+describe('好きな ものの 問題（第9段階）', () => {
+  test('はんたい・なかまに 好きな ものの 問題が 末尾に ある', () => {
+    expect(oppositeQuestions).toHaveLength(18 + 3)
+    expect(nakamaQuestions).toHaveLength(16 + 3)
+    expect(oppositeQuestions.at(-3)!.display).toBe('{上|のぼ}り')
+    expect(oppositeQuestions.at(-3)!.answer).toBe('{下|くだ}り')
+    expect(nakamaQuestions.at(-3)!.answer).toBe('{消防車|しょうぼうしゃ}')
+    expect(nakamaQuestions.at(-3)!.choices).toContain('のぞみ')
+  })
 })
