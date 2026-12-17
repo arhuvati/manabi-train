@@ -154,7 +154,7 @@ export type SaveData = {
   stationStats: Record<string, StationStat>
 }
 
-export type QuizItem = { question: Question; statKey: string; sourceStationId: string }
+export type QuizItem = { question: Question; statKey: string; sourceStationId: string; theme?: Theme }
 
 /** theme：好きな ものの 話に した ときの テーマ（同じ テーマを 続けない ために 使う） */
 export type Generated = { question: Question; templateId: string; theme?: Theme }

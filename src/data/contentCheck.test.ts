@@ -31,6 +31,17 @@ describe('問題データの検査', () => {
     expect(ids('shinkansen.kyoto')).toContain(jrFirst)
   })
 
+  test('計算だけの 駅は themed が ついている（第9段階）', () => {
+    const jr = builtInLines.find((l) => l.lineId === 'jr-kyoto')!
+    const ids = ['osaka', 'shin-osaka', 'higashi-yodogawa', 'suita', 'senrioka', 'ibaraki', 'jr-sojiji', 'settsu-tonda', 'takatsuki', 'shimamoto', 'yamazaki']
+    for (const id of ids) {
+      const st = jr.stations.find((s) => s.stationId === `jr-kyoto.${id}`)!
+      expect(st.source.kind, id).toBe('generator')
+      if (st.source.kind !== 'generator') continue
+      for (const r of st.source.rules) expect('themed' in r && r.themed, id).toBe(true)
+    }
+  })
+
   test.each(['jr-kyoto', 'hankyu-kyoto', 'osaka-monorail'])('%s の全駅に問題がある', (lineId) => {
     const line = builtInLines.find((l) => l.lineId === lineId)!
     for (const s of line.stations) expect(availableCount(s, ctx(0)), s.stationId).toBeGreaterThan(0)

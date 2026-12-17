@@ -211,3 +211,23 @@ describe('特別路線', () => {
     expect(firsts.size).toBeGreaterThan(1)
   })
 })
+
+describe('好きな ものの 話（第9段階）', () => {
+  test('テーマ付きの 駅では 同じ テーマが 2 問 続かない', () => {
+    const osaka = builtInLines.find((l) => l.lineId === 'jr-kyoto')!.stations.find((s) => s.stationId === 'jr-kyoto.osaka')!
+    const save = createInitialSave()
+    let pairs = 0
+    for (let seed = 1; seed <= 300; seed++) {
+      const ctx: QuizContext = { save, rng: createRng(seed), questions: {}, lines: builtInLines, totalStars: 0 }
+      const items = buildQuiz(osaka, ctx)
+      for (let i = 1; i < items.length; i++) {
+        const [a, b] = [items[i - 1].theme, items[i].theme]
+        if (a && b) {
+          pairs++
+          expect(b, `seed ${seed}`).not.toBe(a)
+        }
+      }
+    }
+    expect(pairs).toBeGreaterThan(20)
+  })
+})

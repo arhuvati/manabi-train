@@ -66,7 +66,7 @@ function oneItem(source: Station, ctx: QuizContext, id: string, usedIds: Set<str
   }
   if (source.source.kind === 'generator') {
     const g = generateQuestion(pick(ctx.rng, source.source.rules), ctx.rng, id)
-    return { question: g.question, statKey: `gen:${source.stationId}:${g.templateId}`, sourceStationId: source.stationId }
+    return { question: g.question, statKey: `gen:${source.stationId}:${g.templateId}`, sourceStationId: source.stationId, theme: g.theme }
   }
   return null
 }
@@ -102,7 +102,8 @@ export function buildQuiz(station: Station, ctx: QuizContext): QuizItem[] {
     }))
   }
 
-  // generator と mixed：1 問ずつ作り、同じ問題（sameKey）が重ならないよう引き直す
+  // generator と mixed：1 問ずつ作り、同じ問題（sameKey）が重ならないよう引き直す。
+  // 好きな ものの 話は、前の 問題と 同じ テーマに ならないようにも 引き直す（第9段階）
   const candidates = source.kind === 'generator' ? [station] : resolveMixedCandidates(station, ctx)
   const usedIds = new Set<string>()
   const seenText = new Set<string>()
@@ -116,7 +117,8 @@ export function buildQuiz(station: Station, ctx: QuizContext): QuizItem[] {
       const next = oneItem(pick(ctx.rng, usable), ctx, id, usedIds)
       if (!next) continue
       item = next
-      if (!seenText.has(sameKey(next.question))) break
+      const sameTheme = next.theme !== undefined && next.theme === items[items.length - 1]?.theme
+      if (!seenText.has(sameKey(next.question)) && !sameTheme) break
     }
     if (!item) break
     seenText.add(sameKey(item.question))
