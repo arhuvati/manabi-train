@@ -1,4 +1,4 @@
-# 引き継ぎメモ（2026-12-12 時点・第8段階の途中まで）
+# 引き継ぎメモ（2026-12-17 時点・第9段階まで）
 
 新しいセッションで最初にこのファイルを読んでもらう。
 
@@ -87,6 +87,27 @@
 - 実機で 見つかった こと：画面全体を 2 本指で 拡大すると、別の アプリから 戻っても 拡大が 残る（iPad の ホーム画面アプリの くせ）。画面全体の 拡大を 止めた（viewport の maximum-scale=1・user-scalable=no、html の touch-action: pan-x pan-y、gesturestart/gesturechange を 止める）。地図の 中の 拡大は 地図が 自分で あつかうので そのまま。テストは e2e/zoom.spec.ts
 - 後回しの小さな点：日本全体の地図は まわりの余白が少し大きい（2本指で拡大できるので そのまま）。AppState.tsx の useApp を別ファイルに分ける（開発中のホットリロード用）
 
+## 第9段階：好きな ものの 話を 今の 駅に まぜる（2026-12-17）
+- 設計 `docs/specs/2026-12-17-interest-theme-design.md`、計画 `docs/plans/phase-9.md`。ユーザーが「今の 駅に まぜる（B）」と「好きな もの 全般」を 決めた。
+- テーマ：新幹線・電車（2 倍 出やすい）、はたらく くるま、サッカー、野球、恐竜、虫。表と 文は `src/generators/themes.ts`。
+- 計算だけの 駅（JR京都線 大阪〜高槻・島本・山崎）は、ルールに `themed: true`。3 問に 1 問くらい、同じ 数・同じ 答えの まま 1 行の 話に なる。
+  - 同じ テーマは 2 問 続かない（`buildQuiz`）。
+  - 苦手の 記録（templateId）は 今の まま。
+- 文章題を 15 個 足した（story.train.4〜8 ほか）。
+- こくごに 足した もの：
+  - カタカナ：新しい なかま rail（南方）、スポーツ・恐竜・虫
+  - かんじの ことば：東京・名古屋・化石 など
+  - はんたい・なかま：末尾に 3 つずつ
+- ちずの 都道府県の 駅（`themed: true`）：新幹線が 止まる 県なら、3 問に 1 問くらい「🚄 のぞみで ○○へ！」。表は `src/data/shinkansenStops.ts`。
+- 決めた こと：
+  - 数え方に「人」は 使わない（1・2・4 人で 読みが 変わる）。
+  - 読み上げの 文に 絵文字を 入れない。
+  - かんじの ことばの 問題には ふりがなを つけない（読みを 当てる 問題だから）。
+- 確かめた 事実：
+  - はやぶさ 10 両 ＋ こまち 7 両（JR東日本）
+  - のぞみ 16 両（JR西日本 おでかけネット）
+  - ひかりが 岐阜羽島に 止まる（時刻表）
+
 ## あとで調整する問題（ユーザーの要望）
 - **ふりがなの 読み・漢字えらびの確認**：`docs/specs/furigana-readings.md` を一緒に見る（「個」を かなに もどす か、「寝る」など 小学校で習わない漢字を かなにするか、など）
 - **かんじの よみ（阪急 正雀〜上牧・西京極〜烏丸）が「ただの勉強」になっている（2026-12-10）**。遊びの工夫を入れたい。中身の調整は後日、一緒に決める。たたき台の案：
@@ -97,7 +118,7 @@
   - 生成器 `kanji-reading` と表 `src/data/kanji.ts` はそのまま使え、出し方（問題の種類）を足す形で変えられる
 
 ## 次にやること
-1. 第8段階の 残り（`docs/plans/phase-8.md` の Task 56）：公開は 済み（https://arhuvati.github.io/manabi-train/ 。Actions 成功、noindex あり、Chromium と WebKit で オフライン起動を 確認）。あとは 保護者と iPad 確認。GitHub に あるのは `main` だけ。これまでの 記録は PC の `archive/local-history` ブランチ（push しない）。アカウント名・noreply は `docs/private/profile.md`
+1. 第8段階は 終わり（公開 https://arhuvati.github.io/manabi-train/ 、iPad 確認 1〜9 OK、2 本指の 拡大を 止めた）。第9段階（好きな ものの 話・下の 節）は PC で コミット済み・まだ push して いない。push して iPad で 遊び、話の 割合（3 問に 1 問）や 文が 合って いるか 見る。GitHub に あるのは `main` だけ。これまでの 記録は PC の `archive/local-history` ブランチ（push しない）。アカウント名・noreply は `docs/private/profile.md`
 2. 携帯や iPad で試すとき：`npm run build` のあと `npx vite preview --host 0.0.0.0 --port 5174` で 同じ Wi-Fi から http://<PC の Wi-Fi の IP>:5174/ を開ける（PC が起きている間だけ）
 3. 各段階の終わりに verification-before-completion で、ブラウザの iPad サイズ表示で動作を確認する
 

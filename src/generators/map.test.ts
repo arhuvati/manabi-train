@@ -143,6 +143,8 @@ describe('新幹線で 県へ 行く（第9段階）', () => {
         expect(shinkansenStops[q.target], q.target).toBeDefined()
         expect(q.text).toContain(shinkansenStops[q.target])
         expect(q.successText).toBe('とうちゃく！')
+        // うんちくの 文と つながらないよう、新幹線の 文の 前で 文を 切る
+        expect(q.explanation, q.explanation).toMatch(new RegExp(`[。！？] ?${shinkansenStops[q.target]}が \\{止\\|と\\}まる`))
         expect(k.theme).toBe('train')
         expect(q.speakText).not.toMatch(EMOJI)
       } else {

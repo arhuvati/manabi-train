@@ -16,6 +16,9 @@ const prefExplanation = (p: Pref) => {
   return `${prefName(p)}は ${ruby(r.name, r.kana)}に あるよ。${p.trivia}`
 }
 
+/** うんちくの 文の 終わりに「。」が なければ つける（次の 文と つながって 読めない ように） */
+const endSentence = (s: string) => (/[。！？]$/.test(s) ? s : `${s}。`)
+
 function dispatch(vehicleId: (typeof vehicleIds)[number] | undefined, place: string, rng: Rng) {
   const v = vehicles[vehicleId ?? pick(rng, vehicleIds)]
   const call = `${v.call(place)} どこかな？`
@@ -64,7 +67,7 @@ export function generateMapPref(rule: Rule<'map-pref'>, rng: Rng, id: string): G
         speakText: rubyReading(ask),
         vehicle: '🚄',
         successText: 'とうちゃく！',
-        explanation: `${prefExplanation(p)} ${train}が {止|と}まる {駅|えき}が あるよ`,
+        explanation: `${endSentence(prefExplanation(p))}${train}が {止|と}まる {駅|えき}が あるよ`,
       },
     }
   }

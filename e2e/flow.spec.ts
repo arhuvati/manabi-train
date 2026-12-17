@@ -60,7 +60,7 @@ test('★があれば次の駅が開く', async ({ page }) => {
 })
 
 test('問題を ぜんぶ「出さない」にした駅は じゅんび ちゅう', async ({ page }) => {
-  const hidden = Array.from({ length: 18 }, (_, i) => `ja.opposite.${String(i + 1).padStart(2, '0')}`)
+  const hidden = Array.from({ length: 21 }, (_, i) => `ja.opposite.${String(i + 1).padStart(2, '0')}`)
   await seed(page, baseSave({ unlockedUpTo: { 'hankyu-kyoto': 17 }, hiddenQuestionIds: hidden }))
   await page.reload()
   await openStation(page, 'hankyu-kyoto', 'hankyu-kyoto.oyamazaki')
@@ -118,7 +118,7 @@ test('ぶんしょうもんだいが表示される', async ({ page }) => {
   await page.getByTestId('depart-button').click()
   const text = await page.getByTestId('question-text').innerText()
   expect(text.length).toBeGreaterThanOrEqual(10)
-  expect(text).toMatch(/でんしゃ|えき|しょうぼう|はしご/)
+  expect(text).toMatch(/でんしゃ|えき|しょうぼう|はしご|しんかんせん|のぞみ|はやぶさ|きゅうきゅう|ショベルカー/)
 })
 
 async function playFive(page: Page) {
