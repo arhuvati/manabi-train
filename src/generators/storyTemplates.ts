@@ -237,4 +237,153 @@ export const storyTemplates: readonly StoryTemplate[] = [
       return { text: `100{円|えん} {出|だ}して ${price}{円|えん}の ジュースを {買|か}うと、おつりは {何円|なんえん}？`, answer: 100 - price }
     },
   },
+  // ---- 第9段階：好きな ものの 文章題（docs/specs/2026-12-17-interest-theme-design.md）----
+  // 両数は JR の 公式の 情報で 確かめた：のぞみ 16 両、はやぶさ 10 両 ＋ こまち 7 両 ＝ 17 両
+  {
+    id: 'story.train.4',
+    tags: ['train'],
+    input: 'choice',
+    make(rng) {
+      const a = randInt(rng, 1, 15)
+      return { text: `のぞみは 16{両|りょう}。{前|まえ}から ${a}{両|りょう}{目|め}まで {見|み}たよ。あと {何両|なんりょう}？`, answer: 16 - a }
+    },
+  },
+  {
+    id: 'story.train.5',
+    tags: ['train'],
+    input: 'choice',
+    make() {
+      return { text: 'はやぶさ 10{両|りょう}と こまち 7{両|りょう}が つながって {走|はし}るよ。{全部|ぜんぶ}で {何両|なんりょう}？', answer: 17 }
+    },
+  },
+  {
+    id: 'story.train.6',
+    tags: ['train'],
+    input: 'number',
+    make(rng) {
+      const a = randInt(rng, 12, 40)
+      const b = randInt(rng, 2, 9)
+      return { text: `{新幹線|しんかんせん}の {席|せき}が ${a}{席|せき} あいて いるよ。{駅|えき}で ${b}{席|せき} うまったよ。あいて いる {席|せき}は {何席|なんせき}？`, answer: a - b }
+    },
+  },
+  {
+    id: 'story.train.7',
+    tags: ['train'],
+    input: 'choice',
+    make(rng) {
+      const a = randInt(rng, 1, 9)
+      const b = randInt(rng, 1, 9)
+      return { text: `{窓|まど}から {新幹線|しんかんせん}が ${hon(a)} {見|み}えたよ。あとから ${hon(b)} {見|み}えたよ。{全部|ぜんぶ}で {何本|なんぼん}？`, answer: a + b }
+    },
+  },
+  {
+    id: 'story.train.8',
+    tags: ['train', 'compare'],
+    input: 'number',
+    make(rng) {
+      const a = randInt(rng, 2, 6)
+      const b = randInt(rng, a + 3, 18)
+      return { text: `{同|おな}じ ところまで {行|い}くのに、のぞみは ${a}{駅|えき}、こだまは ${b}{駅|えき}に {止|と}まるよ。こだまの ほうが {何駅|なんえき} {多|おお}い？`, answer: b - a }
+    },
+  },
+  {
+    id: 'story.work.4',
+    tags: ['work'],
+    input: 'choice',
+    make(rng) {
+      const a = randInt(rng, 1, 9)
+      const b = randInt(rng, 1, 9)
+      return { text: `{救急車|きゅうきゅうしゃ}が ${a}{台|だい}、パトカーが ${b}{台|だい} {来|き}たよ。{全部|ぜんぶ}で {何台|なんだい}？`, answer: a + b }
+    },
+  },
+  {
+    id: 'story.work.5',
+    tags: ['work'],
+    input: 'number',
+    make(rng) {
+      const a = randInt(rng, 10, 40)
+      const b = randInt(rng, 2, 9)
+      return { text: `ショベルカーが {土|つち}を ${a}{回|かい} {運|はこ}んだよ。あと ${b}{回|かい} {運|はこ}ぶと、{全部|ぜんぶ}で {何回|なんかい}？`, answer: a + b }
+    },
+  },
+  {
+    id: 'story.soccer.4',
+    tags: ['soccer'],
+    input: 'choice',
+    make(rng) {
+      const a = randInt(rng, 3, 10)
+      const b = randInt(rng, 1, a - 1)
+      return { text: `シュートを ${hon(a)} うって、${hon(b)} {入|はい}ったよ。{入|はい}らなかったのは {何本|なんぼん}？`, answer: a - b }
+    },
+  },
+  {
+    id: 'story.soccer.5',
+    tags: ['soccer'],
+    input: 'number',
+    make(rng) {
+      const a = randInt(rng, 10, 50)
+      const b = randInt(rng, 5, 40)
+      return { text: `リフティングが ${a}{回|かい}、{次|つぎ}は ${b}{回|かい} できたよ。{合|あ}わせて {何回|なんかい}？`, answer: a + b }
+    },
+  },
+  {
+    id: 'story.baseball.4',
+    tags: ['baseball'],
+    input: 'choice',
+    make(rng) {
+      const a = randInt(rng, 1, 5)
+      const b = randInt(rng, a + 1, 10)
+      return { text: `ホームランを ${hon(a)}、ヒットを ${hon(b)} {打|う}ったよ。ヒットの ほうが {何本|なんぼん} {多|おお}い？`, answer: b - a }
+    },
+  },
+  {
+    id: 'story.baseball.5',
+    tags: ['baseball'],
+    input: 'number',
+    make(rng) {
+      const a = randInt(rng, 20, 60)
+      const b = randInt(rng, 5, 19)
+      return { text: `{野球場|やきゅうじょう}に バスが ${a}{台|だい} {止|と}まって いるよ。${b}{台|だい} {帰|かえ}ったよ。{残|のこ}りは {何台|なんだい}？`, answer: a - b }
+    },
+  },
+  {
+    id: 'story.dino.4',
+    tags: ['dino'],
+    input: 'choice',
+    make(rng) {
+      const a = randInt(rng, 1, 9)
+      const b = randInt(rng, 1, 9)
+      return { text: `{恐竜|きょうりゅう}の {化石|かせき}を ${a}{個|こ} {見|み}つけたよ。{次|つぎ}の {日|ひ}に ${b}{個|こ} {見|み}つけたよ。{全部|ぜんぶ}で {何個|なんこ}？`, answer: a + b }
+    },
+  },
+  {
+    id: 'story.dino.5',
+    tags: ['dino'],
+    input: 'number',
+    make(rng) {
+      const a = randInt(rng, 20, 50)
+      const b = randInt(rng, 5, 19)
+      return { text: `{恐竜|きょうりゅう}の {足|あし}あとが ${a}{個|こ} あるよ。{雨|あめ}で ${b}{個|こ} {消|き}えたよ。{残|のこ}りは {何個|なんこ}？`, answer: a - b }
+    },
+  },
+  {
+    id: 'story.bug.4',
+    tags: ['bug'],
+    input: 'choice',
+    make(rng) {
+      const a = randInt(rng, 1, 9)
+      const b = randInt(rng, 1, 9)
+      return { text: `テントウムシが ${hiki(a)}、バッタが ${hiki(b)} いるよ。{全部|ぜんぶ}で {何匹|なんびき}？`, answer: a + b }
+    },
+  },
+  {
+    id: 'story.bug.5',
+    tags: ['bug'],
+    input: 'number',
+    make(rng) {
+      const a = randInt(rng, 20, 50)
+      const b = randInt(rng, 3, 19)
+      return { text: `ホタルが ${hiki(a)} {光|ひか}って いたよ。${hiki(b)} とんで いったよ。{光|ひか}って いるのは {何匹|なんびき}？`, answer: a - b }
+    },
+  },
 ]

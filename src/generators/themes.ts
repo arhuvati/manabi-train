@@ -11,6 +11,10 @@ export const THEMED_RATE = 1 / 3
 /** テーマの 出やすさ。新幹線・電車は いちばん 人気なので 2 倍 */
 export const THEME_WEIGHTS: Record<Theme, number> = { train: 2, work: 1, soccer: 1, baseball: 1, dino: 1, bug: 1 }
 
+export function isTheme(tag: string): tag is Theme {
+  return Object.hasOwn(THEME_WEIGHTS, tag)
+}
+
 export function pickTheme(rng: Rng): Theme {
   const entries = Object.entries(THEME_WEIGHTS) as [Theme, number][]
   let r = rng() * entries.reduce((sum, [, w]) => sum + w, 0)

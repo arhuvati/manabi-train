@@ -67,7 +67,8 @@ describe('ふりがな（第6.5段階）', () => {
       for (let i = 0; i < 20; i++) {
         const { text, speakText } = t.make(rng)
         expect(isValidRuby(text) && !hasBareKanji(text), text).toBe(true)
-        expect(rubyReading(text).replace(/\s/g, ''), t.id).toBe(storyTextsBefore[t.id][i].replace(/\s/g, ''))
+        // 前と くらべるのは 第6.5段階より 前から ある 文章題だけ（第9段階で 足した ものは 表に ない）
+        if (storyTextsBefore[t.id]) expect(rubyReading(text).replace(/\s/g, ''), t.id).toBe(storyTextsBefore[t.id][i].replace(/\s/g, ''))
         if (speakText) expect(speakText).not.toMatch(/[{}|]/)
       }
     }
@@ -79,5 +80,38 @@ describe('ふりがな（第6.5段階）', () => {
     expect(hon(2)).toBe('2{本|ほん}')
     expect(hiki(3)).toBe('3{匹|びき}')
     expect(hiki(1)).toBe('1{匹|ぴき}')
+  })
+})
+
+describe('好きな ものの 文章題（第9段階）', () => {
+  const NEW_IDS = [
+    'story.train.4', 'story.train.5', 'story.train.6', 'story.train.7', 'story.train.8',
+    'story.work.4', 'story.work.5', 'story.soccer.4', 'story.soccer.5', 'story.baseball.4',
+    'story.baseball.5', 'story.dino.4', 'story.dino.5', 'story.bug.4', 'story.bug.5',
+  ]
+  const byId = (id: string) => storyTemplates.find((t) => t.id === id)
+
+  test('新しい 文章題が ある', () => {
+    for (const id of NEW_IDS) expect(byId(id), id).toBeDefined()
+    expect(byId('story.train.8')!.tags).toEqual(['train', 'compare'])
+  })
+
+  test('文章題は テーマを 返す', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const t = generateStory({ kind: 'story', tags: ['train'] }, createRng(seed), 'x')
+      expect(t.theme).toBe('train')
+      const s = generateStory({ kind: 'story', tags: ['shop'] }, createRng(seed), 'x')
+      expect(s.theme).toBeUndefined()
+    }
+  })
+
+  test('のぞみ・はやぶさ＋こまちの 両数', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const four = byId('story.train.4')!.make(createRng(seed))
+      const a = Number(rubyReading(four.text).match(/(\d+)りょうめ/)![1])
+      expect(four.text).toContain('16{両|りょう}')
+      expect(four.answer).toBe(16 - a)
+      expect(byId('story.train.5')!.make(createRng(seed)).answer).toBe(17)
+    }
   })
 })
