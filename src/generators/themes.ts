@@ -15,8 +15,9 @@ export function isTheme(tag: string): tag is Theme {
   return Object.hasOwn(THEME_WEIGHTS, tag)
 }
 
-export function pickTheme(rng: Rng): Theme {
-  const entries = Object.entries(THEME_WEIGHTS) as [Theme, number][]
+/** 重みつきで 1 つ 選ぶ（only を 渡すと その テーマだけから） */
+export function pickTheme(rng: Rng, only?: (t: Theme) => boolean): Theme {
+  const entries = (Object.entries(THEME_WEIGHTS) as [Theme, number][]).filter(([t]) => !only || only(t))
   let r = rng() * entries.reduce((sum, [, w]) => sum + w, 0)
   for (const [theme, w] of entries) {
     r -= w
@@ -27,6 +28,8 @@ export function pickTheme(rng: Rng): Theme {
 
 export type ThemeWords = {
   emoji: string
+  /** この 言い方で 出して よい いちばん 大きい 数（「駅に 新幹線が 94 本」の ような ありえない 話を さける） */
+  max: number
   /** 数え方つきの 数（例：3{本|ぼん}） */
   count(n: number): string
   /** はじめの ようす。null なら「何本か」 */
@@ -50,6 +53,7 @@ const dai = (n: number) => `${n}{台|だい}`
 
 function words(
   emoji: string,
+  max: number,
   count: (n: number) => string,
   some: string,
   have: (c: string) => string,
@@ -63,6 +67,7 @@ function words(
   const c = (n: number | null) => (n === null ? some : count(n))
   return {
     emoji,
+    max,
     count,
     have: (n) => have(c(n)),
     gain: (n) => gain(c(n)),
@@ -74,9 +79,11 @@ function words(
   }
 }
 
-export const themeWords: Record<Theme, ThemeWords> = {
-  train: words(
+/** テーマごとの 言い方。小さい 数（12 まで）だけの 言い方と、大きい 数でも おかしくない 言い方が ある */
+export const themeWords: Record<Theme, readonly ThemeWords[]> = {
+  train: [words(
     '🚄',
+    12,
     hon,
     '{何本|なんぼん}か',
     (c) => `{駅|えき}に {新幹線|しんかんせん}が ${c} {止|と}まって いるよ。`,
@@ -86,9 +93,22 @@ export const themeWords: Record<Theme, ThemeWords> = {
     '{何本|なんぼん} {着|つ}いた？',
     '{何本|なんぼん} {出発|しゅっぱつ} した？',
     '{新幹線|しんかんせん}を かぞえよう',
-  ),
-  work: words(
+  ), words(
+    '🚄',
+    99,
+    (n) => `${n}{席|せき}`,
+    '{何席|なんせき}か',
+    (c) => `のぞみに あいて いる {席|せき}が ${c} あるよ。`,
+    (c) => `${c} あいたよ。`,
+    (c) => `${c} うまったよ。`,
+    '{何席|なんせき}',
+    '{何席|なんせき} あいた？',
+    '{何席|なんせき} うまった？',
+    'のぞみの {席|せき}を かぞえよう',
+  )],
+  work: [words(
     '🚒',
+    12,
     dai,
     '{何台|なんだい}か',
     (c) => `{消防署|しょうぼうしょ}に {消防車|しょうぼうしゃ}が ${c} いるよ。`,
@@ -98,9 +118,22 @@ export const themeWords: Record<Theme, ThemeWords> = {
     '{何台|なんだい} {帰|かえ}って きた？',
     '{何台|なんだい} {出動|しゅつどう} した？',
     '{消防車|しょうぼうしゃ}を かぞえよう',
-  ),
-  soccer: words(
+  ), words(
+    '🚜',
+    99,
+    (n) => `${n}{回|かい}`,
+    '{何回|なんかい}か',
+    (c) => `ショベルカーが {土|つち}を ${c} {運|はこ}ぶ よていだよ。`,
+    (c) => `${c} ふえたよ。`,
+    (c) => `${c} {運|はこ}んだよ。`,
+    '{何回|なんかい}',
+    '{何回|なんかい} ふえた？',
+    '{何回|なんかい} {運|はこ}んだ？',
+    'ショベルカーが {運|はこ}ぶ {回数|かいすう}を かぞえよう',
+  )],
+  soccer: [words(
     '⚽',
+    99,
     ko,
     '{何個|なんこ}か',
     (c) => `サッカーボールが ${c} あるよ。`,
@@ -110,9 +143,10 @@ export const themeWords: Record<Theme, ThemeWords> = {
     '{何個|なんこ} もらった？',
     '{何個|なんこ} かたづけた？',
     'サッカーボールを かぞえよう',
-  ),
-  baseball: words(
+  )],
+  baseball: [words(
     '⚾',
+    12,
     hon,
     '{何本|なんぼん}か',
     (c) => `ベンチに バットが ${c} あるよ。`,
@@ -122,9 +156,22 @@ export const themeWords: Record<Theme, ThemeWords> = {
     '{何本|なんぼん} {持|も}って きた？',
     '{何本|なんぼん} {持|も}って いった？',
     '{野球|やきゅう}の バットを かぞえよう',
-  ),
-  dino: words(
+  ), words(
+    '⚾',
+    99,
+    ko,
+    '{何個|なんこ}か',
+    (c) => `かごに {野球|やきゅう}の ボールが ${c} あるよ。`,
+    (c) => `${c} {持|も}って きたよ。`,
+    (c) => `${c} {使|つか}ったよ。`,
+    '{何個|なんこ}',
+    '{何個|なんこ} {持|も}って きた？',
+    '{何個|なんこ} {使|つか}った？',
+    '{野球|やきゅう}の ボールを かぞえよう',
+  )],
+  dino: [words(
     '🦖',
+    99,
     ko,
     '{何個|なんこ}か',
     (c) => `{恐竜|きょうりゅう}の たまごが ${c} あるよ。`,
@@ -134,9 +181,10 @@ export const themeWords: Record<Theme, ThemeWords> = {
     '{何個|なんこ} {見|み}つけた？',
     '{何個|なんこ} かえった？',
     '{恐竜|きょうりゅう}の たまごを かぞえよう',
-  ),
-  bug: words(
+  )],
+  bug: [words(
     '🪲',
+    99,
     hiki,
     '{何匹|なんびき}か',
     (c) => `カブトムシが ${c} いるよ。`,
@@ -146,7 +194,19 @@ export const themeWords: Record<Theme, ThemeWords> = {
     '{何匹|なんびき} {来|き}た？',
     '{何匹|なんびき} とんで いった？',
     'カブトムシを かぞえよう',
-  ),
+  )],
+}
+
+/**
+ * 出てくる いちばん 大きい 数 biggest に 合う 言い方を 選ぶ。
+ * テーマは 重みつきで 選び、そのテーマの 合う 言い方の 中から 1 つ。どの テーマにも 合わなければ undefined
+ */
+export function pickWords(rng: Rng, biggest: number): { theme: Theme; words: ThemeWords } | undefined {
+  const fits = (t: Theme) => themeWords[t].filter((w) => biggest <= w.max)
+  if (!(Object.keys(THEME_WEIGHTS) as Theme[]).some((t) => fits(t).length > 0)) return undefined
+  const theme = pickTheme(rng, (t) => fits(t).length > 0)
+  const options = fits(theme)
+  return { theme, words: options[Math.floor(rng() * options.length)] }
 }
 
 /** 足し算・引き算の 話（絵文字は つけない：読み上げに 入れない ため）。答えは a + b、または a - b のまま */

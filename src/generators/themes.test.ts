@@ -72,12 +72,36 @@ describe('計算だけの 駅の 話', () => {
     expect(themed).toBeGreaterThan(50)
   })
 
+  test('大きい 数では、ありえない 話（駅に 新幹線が 94 本 など）に しない', () => {
+    // 2 けたの 駅（高槻：くりさがりの ある ひきざん、千里丘：2 けた＋1 けた）
+    const big: GeneratorRule[] = [
+      sub,
+      { kind: 'add', a: [10, 98], b: [1, 9], sumMax: 99, carry: 'none', input: 'number', themed: true },
+    ]
+    const SMALL_ONLY = ['{止|と}まって いるよ', '{消防署|しょうぼうしょ}', 'バットが']
+    let themed = 0
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      for (const rule of big) {
+        const g = generateQuestion(rule, createRng(seed), 'x')
+        if (!g.theme) continue
+        themed++
+        const q = g.question
+        const all = [...nums(q.text), answerOf(q as { type: string; answer: unknown })]
+        for (const phrase of SMALL_ONLY) {
+          if (q.text.includes(phrase)) expect(Math.max(...all), q.text).toBeLessThanOrEqual(12)
+        }
+      }
+    }
+    // 大きい 数でも 話の 割合は 3 問に 1 問くらいの まま
+    expect(themed / (SEEDS * big.length)).toBeGreaterThan(0.25)
+  })
+
   test('読み上げの 文には 絵文字を 入れない（iPad が 絵文字の 名前を 読むため）', () => {
     for (let seed = 1; seed <= 300; seed++) {
       for (const rule of [add, sub, missing, sequence]) {
         const g = generateQuestion(rule, createRng(seed), 'x')
         if (!g.theme) continue
-        expect(g.question.text.startsWith(themeWords[g.theme].emoji)).toBe(true)
+        expect(themeWords[g.theme].some((w) => g.question.text.startsWith(w.emoji))).toBe(true)
         expect(g.question.speakText ?? '', g.question.text).not.toMatch(/\p{Extended_Pictographic}/u)
       }
     }
@@ -93,7 +117,7 @@ describe('計算だけの 駅の 話', () => {
   })
 
   test('話の 文は ふりがなが 正しく、{人|にん} を 使わない', () => {
-    for (const w of Object.values(themeWords)) {
+    for (const w of Object.values(themeWords).flat()) {
       const texts = [w.ask, w.askGain, w.askLose, w.seqLabel, w.have(null), w.gain(null), w.lose(null)]
       for (let n = 1; n <= 99; n++) texts.push(w.have(n), w.gain(n), w.lose(n), w.count(n))
       for (const t of texts) {
