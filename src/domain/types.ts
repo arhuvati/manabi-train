@@ -81,6 +81,9 @@ export type Question = ChoiceQuestion | MapTapQuestion | ShapeChoiceQuestion | N
 /** 地図の問題で しゅつどうする はたらく くるま（src/data/vehicles.ts） */
 export type VehicleId = 'fire' | 'ladder' | 'ambulance' | 'police' | 'digger' | 'crane'
 
+/** 子どもの 好きな もの（第9段階）。train は 新幹線・電車 */
+export type Theme = 'train' | 'work' | 'soccer' | 'baseball' | 'dino' | 'bug'
+
 export type GeneratorRule =
   | {
       kind: 'add'
@@ -89,6 +92,8 @@ export type GeneratorRule =
       sumMax: number
       carry: 'none' | 'required' | 'any'
       input: 'choice' | 'number'
+      /** 3 問に 1 問くらい 好きな ものの 話に する（第9段階） */
+      themed?: boolean
     }
   | {
       kind: 'sub'
@@ -96,16 +101,17 @@ export type GeneratorRule =
       b: [number, number]
       borrow: 'none' | 'required' | 'any'
       input: 'choice' | 'number'
+      themed?: boolean
     }
-  | { kind: 'missing'; max: number }
-  | { kind: 'sequence'; steps: number[]; startMax: number }
+  | { kind: 'missing'; max: number; themed?: boolean }
+  | { kind: 'sequence'; steps: number[]; startMax: number; themed?: boolean }
   | { kind: 'story'; tags: string[] }
   | { kind: 'kana-to-katakana'; set: 'basic' | 'extended' }
   | { kind: 'katakana-word'; categories: string[] }
   | { kind: 'kanji-reading'; group: string }
   | { kind: 'kanji-word'; categories: string[] }
   | { kind: 'map-region'; vehicle?: VehicleId }
-  | { kind: 'map-pref'; regions?: string[]; prefIds?: string[]; vehicle?: VehicleId }
+  | { kind: 'map-pref'; regions?: string[]; prefIds?: string[]; vehicle?: VehicleId; themed?: boolean }
   | { kind: 'map-shape'; prefIds?: string[] }
 
 export type CustomLine = {
@@ -150,4 +156,5 @@ export type SaveData = {
 
 export type QuizItem = { question: Question; statKey: string; sourceStationId: string }
 
-export type Generated = { question: Question; templateId: string }
+/** theme：好きな ものの 話に した ときの テーマ（同じ テーマを 続けない ために 使う） */
+export type Generated = { question: Question; templateId: string; theme?: Theme }

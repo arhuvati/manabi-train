@@ -1,11 +1,18 @@
 import { randInt, type Rng } from '../domain/random'
-import type { GeneratorRule, Generated, Question } from '../domain/types'
+import { rubyReading } from '../domain/ruby'
+import type { GeneratorRule, Generated, Question, Theme } from '../domain/types'
 import { makeNumberChoices } from './choices'
+import { addStory, missingStory, pickTheme, subStory, themeWords, THEMED_RATE } from './themes'
 
 export type AddRule = Extract<GeneratorRule, { kind: 'add' }>
 export type SubRule = Extract<GeneratorRule, { kind: 'sub' }>
 
 const MAX_TRIES = 1000
+
+/** themed の ルールなら 3 問に 1 問くらい テーマを 選ぶ（第9段階） */
+function maybeTheme(rule: { themed?: boolean }, rng: Rng): Theme | undefined {
+  return rule.themed && rng() < THEMED_RATE ? pickTheme(rng) : undefined
+}
 
 function retry<T>(rng: Rng, make: (rng: Rng) => T | null): T {
   for (let i = 0; i < MAX_TRIES; i++) {
@@ -74,6 +81,14 @@ export function makeSequence(steps: readonly number[], startMax: number, rng: Rn
 
 function generateMissing(rule: Extract<GeneratorRule, { kind: 'missing' }>, rng: Rng, id: string): Generated {
   const m = makeMissing(rule.max, rng)
+  const theme = maybeTheme(rule, rng)
+  // 「0 本 着いた」は へんなので、見える 数に 0 が あれば 話に しない
+  const shown = m.blank === 'a' ? m.b : m.a
+  if (theme && shown > 0 && m.c > 0) {
+    const body = missingStory(themeWords[theme], m)
+    const text = `${themeWords[theme].emoji} ${body}`
+    return { templateId: 'missing', theme, question: { id, type: 'number_input', text, speakText: rubyReading(body), answer: m[m.blank] } }
+  }
   const show = (k: 'a' | 'b') => (m.blank === k ? '□' : String(m[k]))
   const say = (k: 'a' | 'b') => (m.blank === k ? 'しかく' : String(m[k]))
   const opWord = m.op === '+' ? 'たす' : 'ひく'
@@ -93,6 +108,21 @@ function generateSequence(rule: Extract<GeneratorRule, { kind: 'sequence' }>, rn
   const { terms, blankIndex } = makeSequence(rule.steps, rule.startMax, rng)
   const shown = terms.map((t, i) => (i === blankIndex ? '□' : String(t)))
   const said = terms.map((t, i) => (i === blankIndex ? 'しかく' : String(t)))
+  const theme = maybeTheme(rule, rng)
+  if (theme) {
+    const w = themeWords[theme]
+    return {
+      templateId: 'sequence',
+      theme,
+      question: {
+        id,
+        type: 'number_input',
+        text: `${w.emoji} ${w.seqLabel}：${shown.join(', ')}`,
+        speakText: `${rubyReading(w.seqLabel)}。${said.join('、')}。しかくに はいる かずは？`,
+        answer: terms[blankIndex],
+      },
+    }
+  }
   return {
     templateId: 'sequence',
     question: {
@@ -124,8 +154,20 @@ export function numberQuestion(
 export function generateArithmetic(rule: AddRule | SubRule, rng: Rng, id: string): Generated {
   if (rule.kind === 'add') {
     const { a, b, answer } = makeAdd(rule, rng)
+    const theme = maybeTheme(rule, rng)
+    if (theme) {
+      const body = addStory(themeWords[theme], a, b)
+      const text = `${themeWords[theme].emoji} ${body}`
+      return { templateId: 'add', theme, question: numberQuestion(id, rule.input, text, rubyReading(body), answer, rng) }
+    }
     return { templateId: 'add', question: numberQuestion(id, rule.input, `${a} + ${b} = ?`, `${a} たす ${b} は？`, answer, rng) }
   }
   const { a, b, answer } = makeSub(rule, rng)
+  const theme = maybeTheme(rule, rng)
+  if (theme) {
+    const body = subStory(themeWords[theme], a, b)
+    const text = `${themeWords[theme].emoji} ${body}`
+    return { templateId: 'sub', theme, question: numberQuestion(id, rule.input, text, rubyReading(body), answer, rng) }
+  }
   return { templateId: 'sub', question: numberQuestion(id, rule.input, `${a} - ${b} = ?`, `${a} ひく ${b} は？`, answer, rng) }
 }
